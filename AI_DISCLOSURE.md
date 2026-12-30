@@ -1,0 +1,1 @@
+The assistant generated and implemented the model, UI, tests, synthetic fixtures, technical report and charts in this draft. Human entrant review, understanding, contribution, applicable rules confirmation, disclosure and approval are still required before publication or competition submission. No claim of independent human authorship and no official submission have been made.

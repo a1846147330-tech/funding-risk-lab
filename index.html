@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Funding Risk Lab | College+</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#203344;font:14px/1.5 Arial,sans-serif}main{max-width:1380px;margin:auto;padding:26px 30px}header{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid #d6dfe7}.brand{font:bold 28px Georgia}small,.muted{color:#516879;font-size:12px}.tag{background:#e6eff7;border:1px solid #b0c8df;padding:5px 10px;border-radius:18px}h1,h2,h3{font-family:Georgia,serif;line-height:1.2}h1{font-size:37px;margin:14px 0 4px}h2{font-size:21px;margin:0 0 12px}h3{font-size:16px;margin:0 0 5px}.hero{padding:12px 0 24px;display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:center}.note{border-left:4px solid #b55243;background:#fff4ef;padding:13px;border-radius:5px}.grid{display:grid;grid-template-columns:330px 1fr;gap:16px}.panel{background:#fff;border:1px solid #d6dfe7;border-radius:12px;padding:19px;min-width:0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:12px;display:block;font-weight:bold}input[type=number],input[type=text]{font:inherit;display:block;width:100%;min-width:0;border:1px solid #becbd7;padding:7px;border-radius:5px;margin-top:3px;color:#203344}input[type=checkbox]{accent-color:#366b99}button{background:#edf5fc;border:1px solid #366b99;padding:8px 12px;border-radius:5px;color:#234d75;cursor:pointer;font-weight:bold}button.primary{background:#203344;color:white}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:2px solid #366b99;outline-offset:2px}.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.card{border:1px solid #b5cadd;background:#edf5fc;padding:12px;border-radius:8px}.card:nth-child(2){border-color:#e2bab2;background:#fff4ef}.card:nth-child(3){border-color:#c2d9c9;background:#ecf6f0}.value{font:bold 29px 'Times New Roman',serif;white-space:nowrap}.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chart{min-width:0;border:1px solid #d6dfe7;border-radius:8px;padding:11px}.chart svg{width:100%;height:auto;display:block}.wide{margin-top:16px}.scroll{overflow:auto}table{border-collapse:collapse;min-width:1050px;width:100%;font-size:12px}th,td{border-bottom:1px solid #d6dfe7;padding:6px;text-align:left}th{border-top:2px solid #203344;color:#516879}td input{padding:5px!important;font-size:12px!important}.name{min-width:155px}.short{width:72px}.chosen{color:#236143;font-weight:bold}.error{color:#a0372a;padding:10px;background:#fff4ef}.plan{padding:12px;background:#f4f7fa;border-radius:8px;margin-top:12px}.compare table{min-width:450px}.compare{overflow:auto;margin-top:15px}.legend{display:flex;gap:12px;font-size:11px}.legend i{display:inline-block;width:12px;height:4px;vertical-align:middle;margin-right:4px}.section{font:700 11px Arial;text-transform:uppercase;letter-spacing:1.2px;color:#366b99;margin-bottom:7px}.foot{margin:16px 0;color:#516879;font-size:12px}details{margin-top:15px}summary{font-weight:bold;cursor:pointer}@media(max-width:950px){.grid,.hero{grid-template-columns:1fr}}@media(max-width:560px){main{padding:12px}.cards,.charts{grid-template-columns:1fr}h1{font-size:29px}}
+</style></head><body><main><header><div class="brand">Funding Risk Lab <small> / GradBuddy prize track</small></div><span class="tag">v0.2.2 · offline</span></header>
+<div class="hero"><div><div class="section">From expected aid to cash-flow resilience</div><h1>Can you afford the next semester?</h1><p>Plan applications around deadlines, uncertain awards and when money arrives. Compare four strategies against the expected peak funding deficit and the worst-tail deficit.</p></div><aside class="note"><b>Synthetic example.</b> All opportunity names, probabilities and timing are hypothetical. Enter verified details. No application, bank data, network call or prediction service.</aside></div>
+<div class="grid"><section class="panel"><div class="section">01 / Budget and risk</div><h2>Scenario controls</h2><div class="fields" id="controls"></div><p class="muted">Funds are available initially; tuition is due in months 1 and 7, other fees in month 1, living cost monthly. Awards arrive before that month's bills. Same nonempty group = at most one application, if known incompatible. This is a conservative restriction.</p><div class="row"><button id="reset">Reset</button><button class="primary" id="run">Optimize</button><button id="export">Export JSON</button></div><p id="message" aria-live="polite" class="muted"></p></section>
+<section class="panel"><div class="section">02 / Exact risk analysis</div><h2>Funding resilience</h2><div class="cards"><div class="card"><div class="muted">Expected peak deficit</div><div class="value" id="expected">—</div></div><div class="card"><div class="muted">Worst-tail average deficit</div><div class="value" id="tail">—</div></div><div class="card"><div class="muted">Risk objective improvement vs ranking</div><div class="value" id="improvement">—</div></div></div>
+<div class="charts"><div class="chart"><h3>(a) Monthly liquidity deficit</h3><div class="muted">Expected unpaid balance, USD</div><div id="monthly"></div><div class="legend"><span><i style="background:#366b99"></i>Risk-aware</span><span><i style="background:#b55243"></i>Annual proxy</span></div></div>
+<div class="chart"><h3>(b) Peak shortfall probability</h3><div class="muted">Bubble area = outcome probability</div><div id="distribution"></div><div class="legend"><span><i style="background:#366b99"></i>Risk-aware</span><span><i style="background:#b55243"></i>Annual proxy</span></div></div></div>
+<div class="compare"><table><thead><tr><th>Strategy</th><th>Expected peak</th><th>Tail average</th><th>Risk objective</th><th>Hours</th><th>Fees</th></tr></thead><tbody id="comparison"></tbody></table></div><div class="plan" id="plan"></div>
+<details><summary>Model and audit trail</summary><p>Each opportunity's stressed chance is p = p₀ × (1 − haircut). Two equal-probability regimes use conditional chances p ± ρ min(p,1−p), independent conditional on regime. ρ is a shared-shock strength parameter, not the Pearson correlation. Exact enumeration integrates all selected award outcomes and minimizes (1−λ) E[peak shortfall] + λ CVaR of the largest α% outcomes. Every eligible subset satisfies hours, fees, exclusive groups and cumulative deadline capacity. No award outcomes are assumed guaranteed.</p><p>Probability, expense stress and risk preferences are scenario parameters. Not a fitted statistical model, and not individualized financial advice. Compare annual-proxy optimum, density ranking and expected-peak-only optimum using the same feasibility constraints.</p></details></section></div>
+<section class="panel wide"><div class="row"><div><div class="section">03 / Application portfolio</div><h2>Opportunity constraints</h2></div><button id="add">Add candidate</button></div><div class="muted">Due week (1–4), pay month (1–12), application hours, fee and optional exclusive group. Maximum 12 candidates. Changes require Optimize.</div><div class="scroll"><table><thead><tr><th>Eligible</th><th>Candidate</th><th>Award $</th><th>Chance %</th><th>Hours</th><th>Fee $</th><th>Due week</th><th>Pay month</th><th>Group</th><th>Plan</th><th></th></tr></thead><tbody id="candidates"></tbody></table></div></section>
+<p class="foot">Funding Risk Lab local research prototype · no external services · user-entered hypothetical data · exports contain the scenario and calculated results, not a verified award list.</p>
+</main><script>(function(root,factory){const a=factory();if(typeof module!=='undefined'&&module.exports)module.exports=a;else root.GradRisk=a;})(globalThis,()=>{
+'use strict';
+const D={tuition:12000,living:10500,fees:1500,funding:13500,hours:12,weekly:4,costCap:35,stress:10,haircut:20,correlation:60,risk:50,tail:10,grants:[
+{name:'Community opportunity',amount:3000,prob:60,hours:5,fee:0,eligible:true,due:2,pay:8,group:''},
+{name:'Campus access award',amount:2200,prob:70,hours:4,fee:0,eligible:true,due:1,pay:1,group:''},
+{name:'Graduate merit award',amount:2000,prob:60,hours:4,fee:0,eligible:true,due:3,pay:3,group:'merit'},
+{name:'Research travel bursary',amount:1500,prob:35,hours:3,fee:0,eligible:false,due:2,pay:2,group:''},
+{name:'Independent fellowship',amount:4500,prob:35,hours:6,fee:20,eligible:true,due:3,pay:7,group:'merit'},
+{name:'Early access fund',amount:1300,prob:85,hours:2,fee:5,eligible:true,due:1,pay:1,group:''},
+{name:'Completion grant',amount:2400,prob:50,hours:3,fee:10,eligible:true,due:3,pay:12,group:''}]};
+const eps=1e-8;
+function validate(s){
+ for(const k of ['tuition','living','fees','funding','hours','weekly','costCap','stress','haircut','correlation','risk','tail'])if(!Number.isFinite(s[k])||s[k]<0)throw Error('Invalid '+k);
+ for(const k of ['stress','haircut','correlation','risk'])if(s[k]>100)throw Error(k+' must be in 0–100');
+ if(s.tail<=0||s.tail>100||s.hours>150||s.weekly>150||!Array.isArray(s.grants)||s.grants.length>12)throw Error('Tail must be in (0,100]; at most 12 awards and 150 hours.');
+ for(const g of s.grants){if(typeof g.name!=='string'||!g.name.trim()||typeof g.group!=='string'||typeof g.eligible!=='boolean')throw Error('Invalid candidate label/group/eligibility');
+ for(const k of ['amount','prob','hours','fee','due','pay'])if(!Number.isFinite(g[k])||g[k]<0)throw Error('Invalid award '+k);
+ if(g.prob>100||g.hours<=0||g.due<1||g.due>4||g.pay<1||g.pay>12||!Number.isInteger(g.due)||!Number.isInteger(g.pay))throw Error('Due week 1–4, payment month 1–12, positive hours, chance 0–100');}
+}
+function feasible(s,ids){
+ let time=0,fee=0;const deadline=[0,0,0,0],groups=new Set();
+ for(const i of ids){const g=s.grants[i];if(!g.eligible)return false;time+=g.hours;fee+=g.fee;deadline[g.due-1]+=g.hours;
+ if(g.group){if(groups.has(g.group))return false;groups.add(g.group);}}
+ if(time>s.hours+eps||fee>s.costCap+eps)return false;
+ let h=0;for(let j=0;j<4;j++){h+=deadline[j];if(h>(j+1)*s.weekly+eps)return false;}return true;
+}
+function probabilities(s,g,regime){const p=g.prob/100*(1-s.haircut/100);const d=Math.min(p,1-p)*s.correlation/100;return p+regime*d;}
+function shortfalls(s,ids,mask,fee){
+ let bal=s.funding-fee,peak=Math.max(0,-bal);const path=[];
+ for(let m=1;m<=12;m++){for(let j=0;j<ids.length;j++)if((mask>>j)&1){const g=s.grants[ids[j]];if(g.pay===m)bal+=g.amount;}
+ bal-=(s.living/12+(m===1||m===7?s.tuition/2:0)+(m===1?s.fees:0))*(1+s.stress/100);
+ peak=Math.max(peak,-bal);path.push(Math.max(0,-bal));}
+ return {peak,final:Math.max(0,-bal),path};
+}
+function weightedTail(rows,a){let left=a,sum=0;for(const r of [...rows].sort((a,b)=>b.peak-a.peak)){const q=Math.min(left,r.weight);sum+=q*r.peak;left-=q;if(left<=eps)break;}return sum/a;}
+function evaluate(s,ids,detail=false){
+ let fee=0,hours=0,net=0;for(const i of ids){const g=s.grants[i];fee+=g.fee;hours+=g.hours;net+=g.amount*g.prob/100*(1-s.haircut/100)-g.fee;}
+ const rows=[],monthly=Array(12).fill(0);let mean=0,end=0,zero=0,total=0;
+ for(let mask=0;mask<(1<<ids.length);mask++){
+ let weight=0;for(const r of [-1,1]){let w=.5;for(let j=0;j<ids.length;j++){const p=probabilities(s,s.grants[ids[j]],r);w*=((mask>>j)&1)?p:1-p;}weight+=w;}
+ if(weight===0)continue;const a=shortfalls(s,ids,mask,fee);mean+=weight*a.peak;end+=weight*a.final;total+=weight;if(a.peak<eps)zero+=weight;
+ if(detail)for(let m=0;m<12;m++)monthly[m]+=weight*a.path[m];
+ rows.push({peak:a.peak,weight});
+ }
+ const cvar=weightedTail(rows,s.tail/100),objective=(1-s.risk/100)*mean+s.risk/100*cvar;
+ let out={ids:[...ids],hours,fee,net,mean,end,cvar,objective,zero,total,
+ proxy:Math.max(0,(s.tuition+s.living+s.fees)*(1+s.stress/100)-s.funding-net)};
+ if(detail){out.monthly=monthly;out.distribution=rows.sort((a,b)=>a.peak-b.peak);out.noAward=shortfalls(s,ids,0,fee).peak;}
+ return out;
+}
+function better(a,b,key='objective'){return a[key]<b[key]-eps||(Math.abs(a[key]-b[key])<=eps&&(a.mean<b.mean-eps||(Math.abs(a.mean-b.mean)<=eps&&(a.fee<b.fee-eps||(Math.abs(a.fee-b.fee)<=eps&&(a.hours<b.hours-eps))))));}
+function solve(s){validate(s);let best=evaluate(s,[]),meanOnly=best,proxy=best,checked=0;const n=s.grants.length;
+ function dfs(i,ids){if(!feasible(s,ids))return;if(i===n){const x=evaluate(s,ids);checked++;if(better(x,best))best=x;if(better(x,meanOnly,'mean'))meanOnly=x;if(better(x,proxy,'proxy'))proxy=x;return;}
+ dfs(i+1,ids);ids.push(i);dfs(i+1,ids);ids.pop();}
+ dfs(0,[]);
+ const order=s.grants.map((g,i)=>i).filter(i=>s.grants[i].eligible).sort((i,j)=>{const score=i=>(s.grants[i].amount*s.grants[i].prob/100*(1-s.haircut/100)-s.grants[i].fee)/s.grants[i].hours;return score(j)-score(i)||i-j;});
+ let greedy=evaluate(s,[]);for(const i of order){const ids=[...greedy.ids,i];if(feasible(s,ids)){const x=evaluate(s,ids);if(x.proxy<greedy.proxy-eps)greedy=x;}}
+ const detail=x=>evaluate(s,x.ids,true);return {checked,none:detail({ids:[]}),best:detail(best),meanOnly:detail(meanOnly),proxy:detail(proxy),greedy:detail(greedy)};
+}
+return {D,validate,feasible,probabilities,shortfalls,weightedTail,evaluate,solve};
+});
+</script><script>
+'use strict';const R=GradRisk,E=x=>document.getElementById(x),state0=()=>JSON.parse(JSON.stringify(R.D));let state=state0(),result=null;
+const USD=x=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(x);
+const labels={tuition:'Tuition/year $',living:'Living/year $',fees:'Other fees $',funding:'Initial funds $',hours:'Total app hours',weekly:'Hours/week',costCap:'Fee cap $',stress:'Cost stress %',haircut:'Chance haircut %',correlation:'Shared shock %',risk:'Risk weight %',tail:'Worst-tail %'};
+const node=(tag,txt)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;return x;};
+function dirty(){result=null;E('export').disabled=true;E('message').textContent='Scenario changed. Optimize to refresh.';for(const id of ['expected','tail','improvement'])E(id).textContent='—';for(const id of ['monthly','distribution','comparison','plan'])E(id).replaceChildren();for(let i=0;i<state.grants.length;i++){const x=E('st'+i);if(x)x.textContent='—';}}
+function populate(){E('controls').replaceChildren();for(const [k,label] of Object.entries(labels)){const wrap=node('label',label),input=node('input');input.id=k;input.type='number';input.value=state[k];input.min=0;input.step='any';input.oninput=()=>{state[k]=input.value===''?NaN:Number(input.value);dirty()};wrap.append(input);E('controls').append(wrap);}
+E('candidates').replaceChildren();state.grants.forEach((g,i)=>{const tr=node('tr');for(const k of ['eligible','name','amount','prob','hours','fee','due','pay','group']){const td=node('td'),x=node('input');x.type=k==='eligible'?'checkbox':['name','group'].includes(k)?'text':'number';x.setAttribute('aria-label',k+' candidate '+(i+1));if(k==='eligible')x.checked=g[k];else x.value=g[k];td.className=k==='name'?'name':'short';x.oninput=()=>{g[k]=x.type==='checkbox'?x.checked:x.type==='number'?(x.value===''?NaN:Number(x.value)):x.value;dirty()};td.append(x);tr.append(td);}const st=node('td','—');st.id='st'+i;tr.append(st);const td=node('td'),b=node('button','Remove');b.onclick=()=>{state.grants.splice(i,1);populate();dirty()};td.append(b);tr.append(td);E('candidates').append(tr);});E('add').disabled=state.grants.length>=12;}
+const NS='http://www.w3.org/2000/svg';function svg(tag,attrs,txt){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;return e;}
+function plot(id,series,xmax,ymax,xlabel,yfmt,steps=false){const e=E(id);e.replaceChildren();const s=svg('svg',{viewBox:'0 0 420 214',role:'img','aria-label':xlabel}),X=x=>52+350*x/Math.max(xmax,1),Y=y=>180-156*y/Math.max(ymax,1);
+for(let j=0;j<=4;j++){const y=ymax*j/4;xline(52,Y(y),402,Y(y),'#d6dfe7');s.append(svg('text',{x:46,y:Y(y)+3,'text-anchor':'end','font-size':11,fill:'#516879'},yfmt(y)));}
+function xline(x1,y1,x2,y2,stroke){s.append(svg('line',{x1,y1,x2,y2,stroke}));}
+xline(52,24,52,180,'#203344');xline(52,180,402,180,'#203344');for(let j=0;j<=4;j++){const x=xmax*j/4;s.append(svg('text',{x:X(x),y:195,'text-anchor':'middle','font-size':10},Math.round(x).toLocaleString('en-US')));}
+for(const [data,color] of series){let points=[];data.forEach(([x,y],i)=>{if(steps&&i)points.push([X(x),Y(data[i-1][1])]);points.push([X(x),Y(y)]);});s.append(svg('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':2.6}));}
+s.append(svg('text',{x:225,y:211,'text-anchor':'middle','font-size':11},xlabel));e.append(s);}
+function bubbles(series,max){
+ const e=E('distribution');e.replaceChildren();const s=svg('svg',{viewBox:'0 0 420 214',role:'img','aria-label':'Peak shortfall probability; circle area proportional to probability mass'});
+ const min=Math.min(...series.flatMap(([r])=>r.map(a=>a.peak))),lo=Math.max(0,min-(max-min)*.08),hi=max+(max-min)*.08+1,X=x=>60+340*(x-lo)/Math.max(1,hi-lo);
+ for(let j=0;j<=4;j++){const x=lo+(hi-lo)*j/4;s.append(svg('line',{x1:X(x),y1:20,x2:X(x),y2:180,stroke:'#d6dfe7'}));s.append(svg('text',{x:X(x),y:195,'text-anchor':'middle','font-size':10},(x/1000).toFixed(1)+'k'));}
+ series.forEach(([rows,fill,stroke,label],i)=>{const agg=new Map();for(const r of rows){const k=Math.round(r.peak*100)/100;agg.set(k,(agg.get(k)||0)+r.weight);}const y=65+i*76;s.append(svg('text',{x:55,y:y+3,'text-anchor':'end','font-size':9,fill:'#516879'},label));for(const [x,w] of agg){const c=svg('circle',{cx:X(x),cy:y,r:Math.sqrt(w)*24,fill,stroke,opacity:.85});c.append(svg('title',{},USD(x)+' · '+(w*100).toFixed(1)+'%'));s.append(c);}});
+ s.append(svg('text',{x:230,y:210,'text-anchor':'middle','font-size':11},'Peak deficit (USD)'));e.append(s);
+}
+function render(){try{const t=performance.now();result=R.solve(state);const b=result.best,p=result.proxy,g=result.greedy;
+E('expected').textContent=USD(b.mean);E('tail').textContent=USD(b.cvar);E('improvement').textContent=USD(g.objective-b.objective);
+plot('monthly',[[b.monthly.map((v,i)=>[i+1,v]),'#366b99'],[p.monthly.map((v,i)=>[i+1,v]),'#b55243']],12,Math.max(1,...b.monthly,...p.monthly),'Month',v=>(v/1000).toFixed(1)+'k');
+const max=Math.max(1,...b.distribution.map(r=>r.peak),...p.distribution.map(r=>r.peak));bubbles([[b.distribution,'#adc9e8','#366b99','Risk'],[p.distribution,'#f59b89','#b55243','Annual']],max);
+E('comparison').replaceChildren();for(const [k,label] of [['best','Risk-aware exact'],['proxy','Annual proxy exact'],['greedy','Density ranking'],['meanOnly','Expected peak only'],['none','No applications']]){const r=result[k],tr=node('tr');for(const v of [label,USD(r.mean),USD(r.cvar),USD(r.objective),r.hours,USD(r.fee)])tr.append(node('td',v));E('comparison').append(tr);}
+E('plan').replaceChildren();E('plan').append(node('b','Selected applications (earliest deadline first)'));const list=node('ol');for(const i of [...b.ids].sort((i,j)=>state.grants[i].due-state.grants[j].due)){const a=state.grants[i];list.append(node('li',a.name+' · due week '+a.due+' · '+a.hours+' h · possible payment month '+a.pay));}if(!b.ids.length)list.append(node('li','No application improves the objective.'));E('plan').append(list,node('div','No-award peak deficit '+USD(b.noAward)+' · chance of zero deficit '+(100*b.zero).toFixed(1)+'% · '+result.checked+' feasible portfolios checked.'));
+for(let i=0;i<state.grants.length;i++){const x=E('st'+i);x.textContent=b.ids.includes(i)?'Selected':state.grants[i].eligible?'Not selected':'Ineligible';x.className=b.ids.includes(i)?'chosen':'';}
+E('message').textContent='Exact scenario evaluated in '+Math.round(performance.now()-t)+' ms.';E('message').className='muted';E('export').disabled=false;}catch(err){dirty();E('message').textContent=err.message;E('message').className='error';}}
+E('reset').onclick=()=>{state=state0();populate();render()};E('run').onclick=render;E('add').onclick=()=>{if(state.grants.length<12){state.grants.push({name:'New candidate',amount:1000,prob:40,hours:2,fee:0,eligible:false,due:2,pay:3,group:''});populate();dirty();}};E('export').onclick=()=>{if(!result)return;const a=node('a'),u=URL.createObjectURL(new Blob([JSON.stringify({state,result},null,2)],{type:'application/json'}));a.href=u;a.download='funding-risk-plan.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};populate();render();
+</script></body></html>
